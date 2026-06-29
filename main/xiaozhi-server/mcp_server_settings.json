@@ -1,0 +1,38 @@
+{
+  "des": [
+    "Crea el archivo data/.mcp_server_settings.json para activar MCP en tiempo de ejecucion.",
+    "Este archivo de la raiz es solo una plantilla de referencia.",
+    "Las claves des y link son informativas; puedes quitarlas si quieres.",
+    "Necesitas tener Node.js instalado para usar servidores MCP lanzados con npx."
+  ],
+  "mcpServers": {
+    "filesystem": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "D:/INSV/robot more/xiaozhi-esp32-python/main/xiaozhi-server/data"
+      ],
+      "des": "Expone una carpeta local al agente.",
+      "link": "https://github.com/modelcontextprotocol/servers/tree/main/src/filesystem"
+    },
+    "playwright": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@executeautomation/playwright-mcp-server"
+      ],
+      "des": "Antes ejecuta: npx playwright install",
+      "link": "https://github.com/executeautomation/mcp-playwright"
+    },
+    "windows-cli": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@simonb97/server-win-cli"
+      ],
+      "des": "Permite ejecutar comandos de Windows por MCP.",
+      "link": "https://github.com/SimonB97/win-cli-mcp-server"
+    }
+  }
+}

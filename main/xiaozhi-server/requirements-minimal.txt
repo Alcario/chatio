@@ -1,0 +1,9 @@
+PyYAML==6.0.2
+websockets==14.2
+requests==2.32.3
+ruamel.yaml==0.18.10
+loguru==0.7.3
+python-dotenv==1.0.1
+bs4==0.0.2
+cnlunar==0.2.0
+mcp==1.4.1

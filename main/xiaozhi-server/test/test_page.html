@@ -1,0 +1,1871 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Página de prueba del servidor XiaoZhi</title>
+    <style>
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 10px 20px 10px 20px;
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .section {
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            background-color: #f9f9f9;
+        }
+
+        .section h2 {
+            margin-top: 0;
+            color: #444;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .control-panel {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        button {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            background-color: #4285f4;
+            color: white;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        button:hover {
+            background-color: #3367d6;
+        }
+
+        button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+
+        #serverUrl {
+            flex-grow: 1;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        .message-input {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        #messageInput {
+            flex-grow: 1;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        #nfcCardId {
+            flex-grow: 1;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        .conversation {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 10px;
+            background-color: white;
+            flex: 1;
+            margin-right: 10px;
+        }
+
+        .message {
+            margin-bottom: 10px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            max-width: 80%;
+        }
+
+        .user {
+            background-color: #e2f2ff;
+            margin-left: auto;
+            margin-right: 10px;
+            text-align: right;
+        }
+
+        .server {
+            background-color: #f0f0f0;
+            margin-right: auto;
+            margin-left: 10px;
+        }
+
+        .status {
+            color: #666;
+            font-style: italic;
+            font-size: 14px;
+            margin: 0;
+            padding: 0;
+        }
+
+        .audio-controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .audio-visualizer {
+            height: 60px;
+            width: 100%;
+            margin-top: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background-color: #fafafa;
+        }
+
+        .record-button {
+            background-color: #db4437;
+        }
+
+        .record-button:hover {
+            background-color: #c53929;
+        }
+
+        .record-button.recording {
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                background-color: #db4437;
+            }
+
+            50% {
+                background-color: #ff6659;
+            }
+
+            100% {
+                background-color: #db4437;
+            }
+        }
+
+        #logContainer {
+            margin-top: 0;
+            padding: 10px;
+            background-color: #f0f0f0;
+            border-radius: 5px;
+            font-family: monospace;
+            height: 300px;
+            overflow-y: auto;
+            flex: 1;
+            margin-left: 10px;
+        }
+
+        .log-entry {
+            margin: 5px 0;
+            font-size: 12px;
+        }
+
+        .log-info {
+            color: #333;
+        }
+
+        .log-error {
+            color: #db4437;
+        }
+
+        .log-success {
+            color: #0f9d58;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translate(-50%, -60%);
+            }
+
+            to {
+                opacity: 1;
+                transform: translate(-50%, -50%);
+            }
+        }
+
+        .script-status {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+
+        .script-loaded {
+            background-color: #0f9d58;
+        }
+
+        .script-loading {
+            background-color: #f4b400;
+        }
+
+        .script-error {
+            background-color: #db4437;
+        }
+
+        .script-list {
+            margin: 10px 0;
+            padding: 10px;
+            background-color: #f9f9f9;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 11px;
+        }
+
+        #scriptStatus.success {
+            background-color: #e6f4ea;
+            color: #0f9d58;
+            border-left: 4px solid #0f9d58;
+        }
+
+        #scriptStatus.error {
+            background-color: #fce8e6;
+            color: #db4437;
+            border-left: 4px solid #db4437;
+        }
+
+        #scriptStatus.warning {
+            background-color: #fef7e0;
+            color: #f4b400;
+            border-left: 4px solid #f4b400;
+        }
+
+        /* Estilos de pestañas */
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-size: 16px;
+            color: #666;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .tab:hover {
+            color: #4285f4;
+        }
+
+        .tab.active {
+            color: #4285f4;
+            font-weight: bold;
+        }
+
+        .tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background-color: #4285f4;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .flex-container {
+            display: flex;
+            gap: 20px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Página de prueba del servidor XiaoZhi</h1>
+
+        <div id="scriptStatus" style="position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);">
+            Cargando biblioteca Opus...</div>
+
+        <div class="section">
+            <h2>Conexión WebSocket <span id="connectionStatus" class="status">Sin conectar</span></h2>
+            <div class="control-panel">
+                <input type="text" id="serverUrl" value="ws://127.0.0.1:8000/xiaozhi/v1/" placeholder="Dirección del servidor WebSocket">
+                <button id="connectButton">Conectar</button>
+                <button id="authTestButton">Probar autenticación</button>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Enviar mensaje</h2>
+            <div class="tabs">
+                <button class="tab active" data-tab="text">Mensaje de texto</button>
+                <button class="tab" data-tab="voice">Mensaje de voz</button>
+            </div>
+
+            <div class="tab-content active" id="textTab">
+                <div class="message-input">
+                    <input type="text" id="messageInput" placeholder="Escribe un mensaje..." disabled>
+                    <button id="sendTextButton" disabled>Enviar</button>
+                </div>
+            </div>
+
+            <div class="tab-content" id="voiceTab">
+                <div class="audio-controls">
+                    <button id="recordButton" class="record-button" disabled>Iniciar grabación</button>
+                </div>
+                <canvas id="audioVisualizer" class="audio-visualizer"></canvas>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Registro de conversación</h2>
+            <div class="flex-container">
+                <div id="conversation" class="conversation"></div>
+                <div id="logContainer">
+                    <div class="log-entry log-info">Listo. Conecta con el servidor para empezar la prueba...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Biblioteca de decodificación Opus -->
+    <script src="libopus.js"></script>
+
+    <script>
+        const scriptFiles = [];
+
+        const scriptStatus = {
+            loading: 0,
+            loaded: 0,
+            failed: 0,
+            total: scriptFiles.length
+        };
+
+        function checkOpusLoaded() {
+            try {
+                if (typeof Module === 'undefined') {
+                    throw new Error('La biblioteca Opus no se cargó; el objeto Module no existe');
+                }
+
+                if (typeof Module.instance !== 'undefined' && typeof Module.instance._opus_decoder_get_size === 'function') {
+                    window.ModuleInstance = Module.instance;
+                    log('Biblioteca Opus cargada correctamente (usando Module.instance)', 'success');
+                    updateScriptStatus('Biblioteca Opus cargada correctamente', 'success');
+
+                    const statusElement = document.getElementById('scriptStatus');
+                    if (statusElement) statusElement.style.display = 'none';
+                    return;
+                }
+
+                if (typeof Module._opus_decoder_get_size === 'function') {
+                    window.ModuleInstance = Module;
+                    log('Biblioteca Opus cargada correctamente (usando Module global)', 'success');
+                    updateScriptStatus('Biblioteca Opus cargada correctamente', 'success');
+
+                    const statusElement = document.getElementById('scriptStatus');
+                    if (statusElement) statusElement.style.display = 'none';
+                    return;
+                }
+
+                throw new Error('No se encontró la función de decodificación Opus; la estructura de Module puede ser incorrecta');
+            } catch (err) {
+                log(`Error al cargar la biblioteca Opus. Verifica que libopus.js exista y sea correcto: ${err.message}`, 'error');
+                updateScriptStatus('Error al cargar la biblioteca Opus. Verifica que libopus.js exista y sea correcto', 'error');
+            }
+        }
+
+        function updateScriptStatus(message, type) {
+            const statusElement = document.getElementById('scriptStatus');
+            if (statusElement) {
+                statusElement.textContent = message;
+                statusElement.className = `script-status ${type}`;
+                statusElement.style.display = 'block';
+                statusElement.style.width = 'auto';
+            }
+        }
+
+        let websocket = null;
+        let mediaRecorder = null;
+        let audioContext = null;
+        let analyser = null;
+        let audioChunks = [];
+        let isRecording = false;
+        let visualizerCanvas = document.getElementById('audioVisualizer');
+        let visualizerContext = visualizerCanvas.getContext('2d');
+        let audioQueue = [];
+        let isPlaying = false;
+        let opusDecoder = null;
+        let visualizationRequest = null;
+
+        let audioBuffers = [];
+        let totalAudioSize = 0;
+
+        let audioBufferQueue = [];
+        let isAudioBuffering = false;
+        let isAudioPlaying = false;
+        const BUFFER_THRESHOLD = 3;
+        const MIN_AUDIO_DURATION = 0.1;
+        let streamingContext = null;
+        const SAMPLE_RATE = 16000;
+        const CHANNELS = 1;
+        const FRAME_SIZE = 960;
+
+        const connectButton = document.getElementById('connectButton');
+        const serverUrlInput = document.getElementById('serverUrl');
+        const connectionStatus = document.getElementById('connectionStatus');
+        const messageInput = document.getElementById('messageInput');
+        const sendTextButton = document.getElementById('sendTextButton');
+        const recordButton = document.getElementById('recordButton');
+        const stopButton = document.getElementById('stopButton');
+        const conversationDiv = document.getElementById('conversation');
+        const logContainer = document.getElementById('logContainer');
+
+        function log(message, type = 'info') {
+            const logEntry = document.createElement('div');
+            logEntry.className = `log-entry log-${type}`;
+            logEntry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            if (type === 'error') {
+                logEntry.style.color = 'red';
+            } else if (type === 'debug') {
+                logEntry.style.color = 'gray';
+                return;
+            } else if (type === 'warning') {
+                logEntry.style.color = 'orange';
+            } else if (type === 'success') {
+                logEntry.style.color = 'green';
+            } else {
+                logEntry.style.color = 'black';
+            }
+            logContainer.appendChild(logEntry);
+            logContainer.scrollTop = logContainer.scrollHeight;
+        }
+
+        function initVisualizer() {
+            visualizerCanvas.width = visualizerCanvas.clientWidth;
+            visualizerCanvas.height = visualizerCanvas.clientHeight;
+            visualizerContext.fillStyle = '#fafafa';
+            visualizerContext.fillRect(0, 0, visualizerCanvas.width, visualizerCanvas.height);
+        }
+
+        function drawVisualizer(dataArray) {
+            visualizationRequest = requestAnimationFrame(() => drawVisualizer(dataArray));
+
+            if (!isRecording) return;
+
+            analyser.getByteFrequencyData(dataArray);
+
+            visualizerContext.fillStyle = '#fafafa';
+            visualizerContext.fillRect(0, 0, visualizerCanvas.width, visualizerCanvas.height);
+
+            const barWidth = (visualizerCanvas.width / dataArray.length) * 2.5;
+            let barHeight;
+            let x = 0;
+
+            for (let i = 0; i < dataArray.length; i++) {
+                barHeight = dataArray[i] / 2;
+
+                visualizerContext.fillStyle = `rgb(${barHeight + 100}, 50, 50)`;
+                visualizerContext.fillRect(x, visualizerCanvas.height - barHeight, barWidth, barHeight);
+
+                x += barWidth + 1;
+            }
+        }
+
+        function addMessage(text, isUser = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user' : 'server'}`;
+            messageDiv.textContent = text;
+            conversationDiv.appendChild(messageDiv);
+            conversationDiv.scrollTop = conversationDiv.scrollHeight;
+        }
+
+
+        function startAudioBuffering() {
+            if (isAudioBuffering || isAudioPlaying) return;
+            
+            isAudioBuffering = true;
+            log("Iniciando búfer de audio...", 'info');
+            
+            initOpusDecoder().catch(error => {
+                log(`Falló la preinicialización del decodificador Opus: ${error.message}`, 'warning');
+            });
+            
+            setTimeout(() => {
+                if (isAudioBuffering && audioBufferQueue.length > 0) {
+                    log(`Tiempo de espera del búfer agotado. Paquetes en búfer: ${audioBufferQueue.length}. Iniciando reproducción`, 'info');
+                    playBufferedAudio();
+                }
+            }, 300);
+            
+            const bufferCheckInterval = setInterval(() => {
+                if (!isAudioBuffering) {
+                    clearInterval(bufferCheckInterval);
+                    return;
+                }
+                
+                if (audioBufferQueue.length >= BUFFER_THRESHOLD) {
+                    clearInterval(bufferCheckInterval);
+                    log(`Se almacenaron ${audioBufferQueue.length} paquetes de audio. Iniciando reproducción`, 'info');
+                    playBufferedAudio();
+                }
+            }, 50);
+        }
+
+        function playBufferedAudio() {
+            if (isAudioPlaying || audioBufferQueue.length === 0) return;
+            
+            isAudioPlaying = true;
+            isAudioBuffering = false;
+            
+            const initDecoderAndPlay = async () => {
+                try {
+                    if (!audioContext) {
+                        audioContext = new (window.AudioContext || window.webkitAudioContext)({
+                            sampleRate: SAMPLE_RATE
+                        });
+                        log('Creando contexto de audio, frecuencia de muestreo: ' + SAMPLE_RATE + 'Hz', 'debug');
+                    }
+                    
+                    if (!opusDecoder) {
+                        log('Inicializando decodificador Opus...', 'info');
+                        try {
+                            opusDecoder = await initOpusDecoder();
+                            if (!opusDecoder) {
+                                throw new Error('Falló la inicialización del decodificador');
+                            }
+                            log('Decodificador Opus inicializado correctamente', 'success');
+                        } catch (error) {
+                            log('Falló la inicialización del decodificador Opus: ' + error.message, 'error');
+                            isAudioPlaying = false;
+                            return;
+                        }
+                    }
+                    
+                    if (!streamingContext) {
+                        streamingContext = {
+                            queue: [],
+                            playing: false,
+                            endOfStream: false,
+                            source: null,
+                            totalSamples: 0,
+                            lastPlayTime: 0,
+                            
+                            decodeOpusFrames: async function(opusFrames) {
+                                if (!opusDecoder) {
+                                    log('El decodificador Opus no está inicializado; no se puede decodificar', 'error');
+                                    return;
+                                }
+                                
+                                let decodedSamples = [];
+                                
+                                for (const frame of opusFrames) {
+                                    try {
+                                        const frameData = opusDecoder.decode(frame);
+                                        if (frameData && frameData.length > 0) {
+                                            const floatData = convertInt16ToFloat32(frameData);
+                                            decodedSamples.push(...floatData);
+                                        }
+                                    } catch (error) {
+                                        log("Falló la decodificación Opus: " + error.message, 'error');
+                                    }
+                                }
+                                
+                                if (decodedSamples.length > 0) {
+                                    this.queue.push(...decodedSamples);
+                                    this.totalSamples += decodedSamples.length;
+                                    
+                                    const minSamples = SAMPLE_RATE * MIN_AUDIO_DURATION;
+                                    if (!this.playing && this.queue.length >= minSamples) {
+                                        this.startPlaying();
+                                    }
+                                } else {
+                                    log('No se pudo decodificar ninguna muestra correctamente', 'warning');
+                                }
+                            },
+                            
+                            startPlaying: function() {
+                                if (this.playing || this.queue.length === 0) return;
+                                
+                                this.playing = true;
+                                
+                                const minPlaySamples = Math.min(this.queue.length, SAMPLE_RATE);
+                                const currentSamples = this.queue.splice(0, minPlaySamples);
+                                
+                                const audioBuffer = audioContext.createBuffer(CHANNELS, currentSamples.length, SAMPLE_RATE);
+                                audioBuffer.copyToChannel(new Float32Array(currentSamples), 0);
+                                
+                                this.source = audioContext.createBufferSource();
+                                this.source.buffer = audioBuffer;
+                                
+                                const gainNode = audioContext.createGain();
+                                
+                                const fadeDuration = 0.02;
+                                gainNode.gain.setValueAtTime(0, audioContext.currentTime);
+                                gainNode.gain.linearRampToValueAtTime(1, audioContext.currentTime + fadeDuration);
+                                
+                                const duration = audioBuffer.duration;
+                                if (duration > fadeDuration * 2) {
+                                    gainNode.gain.setValueAtTime(1, audioContext.currentTime + duration - fadeDuration);
+                                    gainNode.gain.linearRampToValueAtTime(0, audioContext.currentTime + duration);
+                                }
+                                
+                                this.source.connect(gainNode);
+                                gainNode.connect(audioContext.destination);
+                                
+                                this.lastPlayTime = audioContext.currentTime;
+                                log(`Reproduciendo ${currentSamples.length} muestras, aprox. ${(currentSamples.length / SAMPLE_RATE).toFixed(2)} segundos`, 'info');
+                                
+                                this.source.onended = () => {
+                                    this.source = null;
+                                    this.playing = false;
+                                    
+                                    if (this.queue.length > 0) {
+                                        setTimeout(() => this.startPlaying(), 10);
+                                    } else if (audioBufferQueue.length > 0) {
+                                        const frames = [...audioBufferQueue];
+                                        audioBufferQueue = [];
+                                        this.decodeOpusFrames(frames);
+                                    } else if (this.endOfStream) {
+                                        log("Reproducción de audio finalizada", 'info');
+                                        isAudioPlaying = false;
+                                        streamingContext = null;
+                                    } else {
+                                        setTimeout(() => {
+                                            if (this.queue.length === 0 && audioBufferQueue.length > 0) {
+                                                const frames = [...audioBufferQueue];
+                                                audioBufferQueue = [];
+                                                this.decodeOpusFrames(frames);
+                                            } else if (this.queue.length === 0 && audioBufferQueue.length === 0) {
+                                                log("Reproducción de audio finalizada (por tiempo de espera)", 'info');
+                                                isAudioPlaying = false;
+                                                streamingContext = null;
+                                            }
+                                        }, 500);
+                                    }
+                                };
+                                
+                                this.source.start();
+                            }
+                        };
+                    }
+                    
+                    const frames = [...audioBufferQueue];
+                    audioBufferQueue = [];
+                    
+                    await streamingContext.decodeOpusFrames(frames);
+                    
+                } catch (error) {
+                    log(`Error al reproducir el audio en búfer: ${error.message}`, 'error');
+                    isAudioPlaying = false;
+                    streamingContext = null;
+                }
+            };
+            
+            initDecoderAndPlay();
+        }
+
+        function convertInt16ToFloat32(int16Data) {
+            const float32Data = new Float32Array(int16Data.length);
+            for (let i = 0; i < int16Data.length; i++) {
+                float32Data[i] = int16Data[i] / (int16Data[i] < 0 ? 0x8000 : 0x7FFF);
+            }
+            return float32Data;
+        }
+
+        async function initOpusDecoder() {
+            if (opusDecoder) return opusDecoder;
+            
+            try {
+                if (typeof window.ModuleInstance === 'undefined') {
+                    if (typeof Module !== 'undefined') {
+                        window.ModuleInstance = Module;
+                        log('Usando Module global como ModuleInstance', 'info');
+                    } else {
+                        throw new Error('La biblioteca Opus no se cargó; no existen ModuleInstance ni Module');
+                    }
+                }
+                
+                const mod = window.ModuleInstance;
+                
+                opusDecoder = {
+                    channels: CHANNELS,
+                    rate: SAMPLE_RATE,
+                    frameSize: FRAME_SIZE,
+                    module: mod,
+                    decoderPtr: null,
+                    
+                    init: function() {
+                        if (this.decoderPtr) return true;
+                        
+                        const decoderSize = mod._opus_decoder_get_size(this.channels);
+                        log(`Tamaño del decodificador Opus: ${decoderSize} bytes`, 'debug');
+                        
+                        this.decoderPtr = mod._malloc(decoderSize);
+                        if (!this.decoderPtr) {
+                            throw new Error("No se pudo asignar memoria para el decodificador");
+                        }
+                        
+                        const err = mod._opus_decoder_init(
+                            this.decoderPtr,
+                            this.rate,
+                            this.channels
+                        );
+                        
+                        if (err < 0) {
+                            this.destroy();
+                            throw new Error(`Falló la inicialización del decodificador Opus: ${err}`);
+                        }
+                        
+                        log("Decodificador Opus inicializado correctamente", 'success');
+                        return true;
+                    },
+                    
+                    decode: function(opusData) {
+                        if (!this.decoderPtr) {
+                            if (!this.init()) {
+                                throw new Error("El decodificador no está inicializado y no se pudo inicializar");
+                            }
+                        }
+                        
+                        try {
+                            const mod = this.module;
+                            
+                            const opusPtr = mod._malloc(opusData.length);
+                            mod.HEAPU8.set(opusData, opusPtr);
+                            
+                            const pcmPtr = mod._malloc(this.frameSize * 2);
+                            
+                            const decodedSamples = mod._opus_decode(
+                                this.decoderPtr,
+                                opusPtr,
+                                opusData.length,
+                                pcmPtr,
+                                this.frameSize,
+                                0
+                            );
+                            
+                            if (decodedSamples < 0) {
+                                mod._free(opusPtr);
+                                mod._free(pcmPtr);
+                                throw new Error(`Falló la decodificación Opus: ${decodedSamples}`);
+                            }
+                            
+                            const decodedData = new Int16Array(decodedSamples);
+                            for (let i = 0; i < decodedSamples; i++) {
+                                decodedData[i] = mod.HEAP16[(pcmPtr >> 1) + i];
+                            }
+                            
+                            mod._free(opusPtr);
+                            mod._free(pcmPtr);
+                            
+                            return decodedData;
+                        } catch (error) {
+                            log(`Error de decodificación Opus: ${error.message}`, 'error');
+                            return new Int16Array(0);
+                        }
+                    },
+                    
+                    destroy: function() {
+                        if (this.decoderPtr) {
+                            this.module._free(this.decoderPtr);
+                            this.decoderPtr = null;
+                        }
+                    }
+                };
+                
+                if (!opusDecoder.init()) {
+                    throw new Error("Falló la inicialización del decodificador Opus");
+                }
+                
+                return opusDecoder;
+                
+            } catch (error) {
+                log(`Falló la inicialización del decodificador Opus: ${error.message}`, 'error');
+                opusDecoder = null;
+                throw error;
+            }
+        }
+
+        async function initAudio() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    audio: {
+                        echoCancellation: true,
+                        noiseSuppression: true,
+                        sampleRate: 16000,
+                        channelCount: 1
+                    }
+                });
+                log('Permiso de micrófono concedido', 'success');
+
+                audioContext = new (window.AudioContext || window.webkitAudioContext)({
+                    sampleRate: 16000,
+                    latencyHint: 'interactive'
+                });
+                const source = audioContext.createMediaStreamSource(stream);
+
+                const audioTracks = stream.getAudioTracks();
+                if (audioTracks.length > 0) {
+                    const track = audioTracks[0];
+                    const settings = track.getSettings();
+                    log(`Configuración real del micrófono - frecuencia de muestreo: ${settings.sampleRate || 'desconocida'}Hz, canales: ${settings.channelCount || 'desconocidos'}`, 'info');
+                }
+
+                analyser = audioContext.createAnalyser();
+                analyser.fftSize = 2048;
+                source.connect(analyser);
+
+                try {
+                    mediaRecorder = new MediaRecorder(stream, {
+                        mimeType: 'audio/webm;codecs=opus',
+                        audioBitsPerSecond: 16000
+                    });
+                    log('MediaRecorder inicializado (usando codificación Opus)', 'success');
+                    log(`Formato de codificación seleccionado: ${mediaRecorder.mimeType}`, 'info');
+                } catch (e1) {
+                    try {
+                        mediaRecorder = new MediaRecorder(stream, {
+                            mimeType: 'audio/webm',
+                            audioBitsPerSecond: 16000
+                        });
+                        log('MediaRecorder inicializado (usando codificación WebM estándar; Opus no es compatible)', 'warning');
+                        log(`Formato de codificación seleccionado: ${mediaRecorder.mimeType}`, 'info');
+                    } catch (e2) {
+                        try {
+                            mediaRecorder = new MediaRecorder(stream, {
+                                mimeType: 'audio/ogg;codecs=opus',
+                                audioBitsPerSecond: 16000
+                            });
+                            log('MediaRecorder inicializado (usando codificación OGG+Opus)', 'warning');
+                            log(`Formato de codificación seleccionado: ${mediaRecorder.mimeType}`, 'info');
+                        } catch (e3) {
+                            mediaRecorder = new MediaRecorder(stream);
+                            log(`MediaRecorder inicializado (usando codificación predeterminada: ${mediaRecorder.mimeType})`, 'warning');
+                        }
+                    }
+                }
+
+                mediaRecorder.ondataavailable = (event) => {
+                    if (event.data.size > 0) {
+                        audioChunks.push(event.data);
+                    }
+                };
+
+                mediaRecorder.onstop = async () => {
+                    if (visualizationRequest) {
+                        cancelAnimationFrame(visualizationRequest);
+                        visualizationRequest = null;
+                    }
+
+                    log(`Grabación finalizada. Bloques de audio recolectados: ${audioChunks.length}`, 'info');
+                    if (audioChunks.length === 0) {
+                        log('Advertencia: no se recolectó audio. Verifica que el micrófono funcione correctamente', 'error');
+                        return;
+                    }
+
+                    const blob = new Blob(audioChunks, { type: audioChunks[0].type });
+                    log(`Blob de audio creado. Tipo MIME: ${audioChunks[0].type}, tamaño: ${(blob.size / 1024).toFixed(2)} KB`, 'info');
+
+                    const chunks = [...audioChunks];
+                    audioChunks = [];
+
+                    try {
+                        const arrayBuffer = await blob.arrayBuffer();
+                        const uint8Array = new Uint8Array(arrayBuffer);
+
+                        log(`Convertido a Uint8Array, listo para enviar. Tamaño: ${(arrayBuffer.byteLength / 1024).toFixed(2)} KB`, 'info');
+
+                        if (!websocket) {
+                            log('Error: la conexión WebSocket no existe', 'error');
+                            return;
+                        }
+
+                        if (websocket.readyState !== WebSocket.OPEN) {
+                            log(`Error: la conexión WebSocket no está abierta. Estado actual: ${websocket.readyState}`, 'error');
+                            return;
+                        }
+
+                        try {
+                            await new Promise(resolve => setTimeout(resolve, 50));
+
+                            log('Procesando datos de audio, extrayendo tramas Opus puras...', 'info');
+                            const opusData = extractOpusFrames(uint8Array);
+
+                            log(`Datos Opus extraídos. Tamaño: ${(opusData.byteLength / 1024).toFixed(2)} KB`, 'info');
+
+                            websocket.send(opusData);
+                            log(`Datos de audio Opus enviados: ${(opusData.byteLength / 1024).toFixed(2)} KB`, 'success');
+                        } catch (error) {
+                            log(`Falló el envío de datos de audio: ${error.message}`, 'error');
+
+                            try {
+                                log('Intentando enviar con codificación base64...', 'info');
+                                const base64Data = arrayBufferToBase64(arrayBuffer);
+                                const audioDataMessage = {
+                                    type: 'audio',
+                                    action: 'data',
+                                    format: 'opus',
+                                    sample_rate: 16000,
+                                    channels: 1,
+                                    mime_type: chunks[0].type,
+                                    encoding: 'base64',
+                                    data: base64Data
+                                };
+                                websocket.send(JSON.stringify(audioDataMessage));
+                                log(`Datos de audio enviados con codificación base64: ${(arrayBuffer.byteLength / 1024).toFixed(2)} KB`, 'warning');
+                            } catch (base64Error) {
+                                log(`Fallaron todos los métodos de envío de datos: ${base64Error.message}`, 'error');
+                            }
+                        }
+                    } catch (error) {
+                        log(`Error al procesar los datos grabados: ${error.message}`, 'error');
+                    }
+                };
+
+                try {
+                    if (typeof window.ModuleInstance === 'undefined') {
+                        throw new Error('La biblioteca Opus no se cargó; el objeto ModuleInstance no existe');
+                    }
+
+                    if (typeof window.ModuleInstance._opus_decoder_get_size === 'function') {
+                        const testSize = window.ModuleInstance._opus_decoder_get_size(1);
+                        log(`Prueba del decodificador Opus correcta. Tamaño del decodificador: ${testSize} bytes`, 'success');
+                    } else {
+                        throw new Error('No se encontró la función de decodificación Opus');
+                    }
+                } catch (err) {
+                    log(`Advertencia al inicializar el decodificador Opus: ${err.message}. Se reintentará cuando haga falta`, 'warning');
+                }
+
+                log('Sistema de audio inicializado', 'success');
+                return true;
+            } catch (error) {
+                log(`Error al inicializar audio: ${error.message}`, 'error');
+                return false;
+            }
+        }
+
+        function startRecording() {
+            if (isRecording) return;
+
+            try {
+                log('Graba al menos 1 o 2 segundos de audio para capturar datos suficientes', 'info');
+
+                const serverUrl = serverUrlInput.value.trim();
+                let isXiaozhiNative = false;
+
+                if (serverUrl.includes('xiaozhi') || serverUrl.includes('localhost') || serverUrl.includes('127.0.0.1')) {
+                    isXiaozhiNative = true;
+                    log('Servidor XiaoZhi nativo detectado; usando protocolo listen estándar', 'info');
+                }
+
+                startDirectRecording();
+            } catch (error) {
+                log(`Error al iniciar la grabación: ${error.message}`, 'error');
+            }
+        }
+
+        function stopRecording() {
+            if (!isRecording) return;
+
+            try {
+                stopDirectRecording();
+            } catch (error) {
+                log(`Error al detener la grabación: ${error.message}`, 'error');
+            }
+        }
+
+        function connectToServer() {
+            const url = serverUrlInput.value.trim();
+            if (url === '') return;
+
+            try {
+                if (!url.startsWith('ws://') && !url.startsWith('wss://')) {
+                    log('Formato de URL incorrecto. Debe comenzar con ws:// o wss://', 'error');
+                    return;
+                }
+
+                let connUrl = new URL(url);
+
+                connUrl.searchParams.append('device_id', 'web_test_device');
+                connUrl.searchParams.append('device_mac', '00:11:22:33:44:55');
+
+                log(`Conectando a: ${connUrl.toString()}`, 'info');
+                websocket = new WebSocket(connUrl.toString());
+
+                websocket.binaryType = 'arraybuffer';
+
+                websocket.onopen = async () => {
+                    log(`Conectado al servidor: ${url}`, 'success');
+                    connectionStatus.textContent = 'Conectado';
+                    connectionStatus.style.color = 'green';
+
+                    await sendHelloMessage();
+
+                    connectButton.textContent = 'Desconectar';
+                    connectButton.onclick = disconnectFromServer;
+                    messageInput.disabled = false;
+                    sendTextButton.disabled = false;
+
+                    const audioInitialized = await initAudio();
+                    if (audioInitialized) {
+                        recordButton.disabled = false;
+                    }
+                };
+
+                websocket.onclose = () => {
+                    log('Conexión cerrada', 'info');
+                    connectionStatus.textContent = 'Desconectado';
+                    connectionStatus.style.color = 'red';
+
+                    connectButton.textContent = 'Conectar';
+                    connectButton.onclick = connectToServer;
+                    messageInput.disabled = true;
+                    sendTextButton.disabled = true;
+                    recordButton.disabled = true;
+                    stopButton.disabled = true;
+                };
+
+                websocket.onerror = (error) => {
+                    log(`Error de WebSocket: ${error.message || 'error desconocido'}`, 'error');
+                    connectionStatus.textContent = 'Error de conexión';
+                    connectionStatus.style.color = 'red';
+                };
+
+                websocket.onmessage = function (event) {
+                    try {
+                        if (typeof event.data === 'string') {
+                            const message = JSON.parse(event.data);
+
+                            if (message.type === 'hello') {
+                                log(`Respuesta del servidor: ${message.message}`, 'info');
+                            } else if (message.type === 'tts') {
+                                if (message.state === 'start') {
+                                    log('El servidor comenzó a enviar voz', 'info');
+                                } else if (message.state === 'sentence_start') {
+                                    log(`Segmento de voz enviado por el servidor: ${message.text}`, 'info');
+                                    if (message.text) {
+                                        addMessage(message.text);
+                                    }
+                                } else if (message.state === 'sentence_end') {
+                                    log(`Segmento de voz finalizado: ${message.text}`, 'info');
+                                } else if (message.state === 'stop') {
+                                    log('Transmisión de voz del servidor finalizada', 'info');
+                                    if (recordButton.disabled) {
+                                        recordButton.disabled = false;
+                                        recordButton.textContent = 'Iniciar grabación';
+                                        recordButton.classList.remove('recording');
+                                    }
+                                }
+                            } else if (message.type === 'audio') {
+                                log(`Mensaje de control de audio recibido: ${JSON.stringify(message)}`, 'info');
+                            } else if (message.type === 'stt') {
+                                log(`Resultado de reconocimiento: ${message.text}`, 'info');
+                                addMessage(`[Reconocimiento de voz] ${message.text}`, true);
+                            } else if (message.type === 'llm') {
+                                log(`Respuesta del modelo: ${message.text}`, 'info');
+                                if (message.text && message.text !== '😊') {
+                                    addMessage(message.text);
+                                }
+                            } else {
+                                log(`Tipo de mensaje desconocido: ${message.type}`, 'info');
+                                addMessage(JSON.stringify(message, null, 2));
+                            }
+                        } else {
+                            handleBinaryMessage(event.data);
+                        }
+                    } catch (error) {
+                        log(`Error al procesar mensaje WebSocket: ${error.message}`, 'error');
+                        if (typeof event.data === 'string') {
+                            addMessage(event.data);
+                        }
+                    }
+                };
+
+                connectionStatus.textContent = 'Conectando...';
+                connectionStatus.style.color = 'orange';
+            } catch (error) {
+                log(`Error de conexión: ${error.message}`, 'error');
+                connectionStatus.textContent = 'Conexión fallida';
+            }
+        }
+
+        async function sendHelloMessage() {
+            if (!websocket || websocket.readyState !== WebSocket.OPEN) return;
+
+            try {
+                const helloMessage = {
+                    type: 'hello',
+                    device_id: 'web_test_device',
+                    device_name: 'Dispositivo web de prueba',
+                    device_mac: '00:11:22:33:44:55',
+                    token: 'your-token1' // Usa el token configurado en config.yaml
+                };
+
+                log('Enviando mensaje de saludo hello', 'info');
+                websocket.send(JSON.stringify(helloMessage));
+
+                return new Promise(resolve => {
+                    const timeout = setTimeout(() => {
+                        log('Tiempo de espera agotado esperando la respuesta hello', 'error');
+                        log('Consejo: prueba el botón "Probar autenticación" para diagnosticar la conexión', 'info');
+                        resolve(false);
+                    }, 5000);
+
+                    const onMessageHandler = (event) => {
+                        try {
+                            const response = JSON.parse(event.data);
+                            if (response.type === 'hello' && response.session_id) {
+                                log(`Saludo con el servidor correcto. ID de sesión: ${response.session_id}`, 'success');
+                                clearTimeout(timeout);
+                                websocket.removeEventListener('message', onMessageHandler);
+                                resolve(true);
+                            }
+                        } catch (e) {
+                        }
+                    };
+
+                    websocket.addEventListener('message', onMessageHandler);
+                });
+            } catch (error) {
+                log(`Error al enviar mensaje hello: ${error.message}`, 'error');
+                return false;
+            }
+        }
+
+        function disconnectFromServer() {
+            if (!websocket) return;
+
+            websocket.close();
+            stopRecording();
+        }
+
+        function sendTextMessage() {
+            const message = messageInput.value.trim();
+            if (message === '' || !websocket || websocket.readyState !== WebSocket.OPEN) return;
+
+            try {
+                const listenMessage = {
+                    type: 'listen',
+                    mode: 'manual',
+                    state: 'detect',
+                    text: message
+                };
+
+                websocket.send(JSON.stringify(listenMessage));
+                addMessage(message, true);
+                log(`Mensaje de texto enviado: ${message}`, 'info');
+
+                messageInput.value = '';
+            } catch (error) {
+                log(`Error al enviar mensaje: ${error.message}`, 'error');
+            }
+        }
+
+        function initEventListeners() {
+            connectButton.addEventListener('click', connectToServer);
+            document.getElementById('authTestButton').addEventListener('click', testAuthentication);
+
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    tabs.forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+
+                    tab.classList.add('active');
+                    document.getElementById(`${tab.dataset.tab}Tab`).classList.add('active');
+                });
+            });
+
+            sendTextButton.addEventListener('click', sendTextMessage);
+            messageInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') sendTextMessage();
+            });
+
+            recordButton.addEventListener('click', () => {
+                if (isRecording) {
+                    stopRecording();
+                } else {
+                    startRecording();
+                }
+            });
+
+            window.addEventListener('resize', initVisualizer);
+        }
+
+        async function testAuthentication() {
+            log('Iniciando prueba de autenticación...', 'info');
+
+            log('-------- Revisión de configuración de autenticación del servidor --------', 'info');
+            log('Confirma la configuración auth en config.yaml:', 'info');
+            log('1. server.auth.enabled está en false o el servidor tiene autenticación configurada correctamente', 'info');
+            log('2. Si la autenticación está habilitada, confirma que usas el token correcto', 'info');
+            log('3. O agrega la MAC del dispositivo de prueba en allowed_devices: 00:11:22:33:44:55', 'info');
+
+            const serverUrl = serverUrlInput.value.trim();
+            if (!serverUrl) {
+                log('Ingresa la dirección del servidor', 'error');
+                return;
+            }
+
+            log('Probando conexión con distintos parámetros de autenticación:', 'info');
+
+            try {
+                log('Prueba 1: intentando conexión sin parámetros...', 'info');
+                const ws1 = new WebSocket(serverUrl);
+
+                ws1.onopen = () => {
+                    log('Prueba 1 correcta: se pudo conectar sin parámetros; puede que el servidor no tenga autenticación habilitada', 'success');
+                    ws1.close();
+                };
+
+                ws1.onerror = (error) => {
+                    log('Prueba 1 fallida: conexión sin parámetros rechazada; puede que el servidor tenga autenticación habilitada', 'error');
+                };
+
+                setTimeout(() => {
+                    if (ws1.readyState === WebSocket.CONNECTING || ws1.readyState === WebSocket.OPEN) {
+                        ws1.close();
+                    }
+                }, 5000);
+            } catch (error) {
+                log(`Error en prueba 1: ${error.message}`, 'error');
+            }
+
+            setTimeout(async () => {
+                try {
+                    log('Prueba 2: intentando conexión con parámetro token...', 'info');
+
+                    let url = new URL(serverUrl);
+                    url.searchParams.append('token', 'your-token1');
+                    url.searchParams.append('device_id', 'web_test_device');
+                    url.searchParams.append('device_mac', '00:11:22:33:44:55');
+
+                    const ws2 = new WebSocket(url.toString());
+
+                    ws2.onopen = () => {
+                        log('Prueba 2 correcta: se pudo conectar con parámetro token', 'success');
+
+                        const helloMsg = {
+                            type: 'hello',
+                            device_id: 'web_test_device',
+                            device_mac: '00:11:22:33:44:55',
+                            token: 'your-token1'
+                        };
+
+                        ws2.send(JSON.stringify(helloMsg));
+                        log('Mensaje hello de prueba enviado', 'info');
+
+                        ws2.onmessage = (event) => {
+                            try {
+                                const response = JSON.parse(event.data);
+                                if (response.type === 'hello' && response.session_id) {
+                                    log(`Prueba completada correctamente. Respuesta hello recibida, ID de sesión: ${response.session_id}`, 'success');
+                                    ws2.close();
+                                }
+                            } catch (e) {
+                                log(`Respuesta no JSON recibida: ${event.data}`, 'info');
+                            }
+                        };
+
+                        setTimeout(() => ws2.close(), 5000);
+                    };
+
+                    ws2.onerror = (error) => {
+                        log('Prueba 2 fallida: conexión con parámetro token rechazada', 'error');
+                        log('Verifica que el token sea correcto o que el servidor acepte autenticación por parámetros de URL', 'error');
+                    };
+                } catch (error) {
+                    log(`Error en prueba 2: ${error.message}`, 'error');
+                }
+            }, 6000);
+
+            log('Prueba de autenticación iniciada. Revisa los resultados...', 'info');
+        }
+
+        function arrayBufferToBase64(buffer) {
+            let binary = '';
+            const bytes = new Uint8Array(buffer);
+            const len = bytes.byteLength;
+            for (let i = 0; i < len; i++) {
+                binary += String.fromCharCode(bytes[i]);
+            }
+            return window.btoa(binary);
+        }
+
+        let opusEncoder = null;
+        function initOpusEncoder() {
+            try {
+                if (opusEncoder) {
+                    return true;
+                }
+
+                if (!window.ModuleInstance) {
+                    log('No se puede crear el codificador Opus: ModuleInstance no está disponible', 'error');
+                    return false;
+                }
+
+                const mod = window.ModuleInstance;
+                const sampleRate = 16000;
+                const channels = 1;
+                const application = 2048; // OPUS_APPLICATION_VOIP = 2048
+
+                opusEncoder = {
+                    channels: channels,
+                    sampleRate: sampleRate,
+                    frameSize: 960, // 60ms @ 16kHz = 60 * 16 = 960 samples
+                    maxPacketSize: 4000,
+                    module: mod,
+
+                    init: function () {
+                        try {
+                            const encoderSize = mod._opus_encoder_get_size(this.channels);
+                            log(`Tamaño del codificador Opus: ${encoderSize} bytes`, 'info');
+
+                            this.encoderPtr = mod._malloc(encoderSize);
+                            if (!this.encoderPtr) {
+                                throw new Error("No se pudo asignar memoria para el codificador");
+                            }
+
+                            const err = mod._opus_encoder_init(
+                                this.encoderPtr,
+                                this.sampleRate,
+                                this.channels,
+                                application
+                            );
+
+                            if (err < 0) {
+                                throw new Error(`Falló la inicialización del codificador Opus: ${err}`);
+                            }
+
+                            mod._opus_encoder_ctl(this.encoderPtr, 4002, 16000); // OPUS_SET_BITRATE
+
+                            mod._opus_encoder_ctl(this.encoderPtr, 4010, 5);     // OPUS_SET_COMPLEXITY
+
+                            mod._opus_encoder_ctl(this.encoderPtr, 4016, 1);     // OPUS_SET_DTX
+
+                            log("Codificador Opus inicializado correctamente", 'success');
+                            return true;
+                        } catch (error) {
+                            if (this.encoderPtr) {
+                                mod._free(this.encoderPtr);
+                                this.encoderPtr = null;
+                            }
+                            log(`Falló la inicialización del codificador Opus: ${error.message}`, 'error');
+                            return false;
+                        }
+                    },
+
+                    encode: function (pcmData) {
+                        if (!this.encoderPtr) {
+                            if (!this.init()) {
+                                return null;
+                            }
+                        }
+
+                        try {
+                            const mod = this.module;
+
+                            const pcmPtr = mod._malloc(pcmData.length * 2);
+
+                            for (let i = 0; i < pcmData.length; i++) {
+                                mod.HEAP16[(pcmPtr >> 1) + i] = pcmData[i];
+                            }
+
+                            const outPtr = mod._malloc(this.maxPacketSize);
+
+                            const encodedLen = mod._opus_encode(
+                                this.encoderPtr,
+                                pcmPtr,
+                                this.frameSize,
+                                outPtr,
+                                this.maxPacketSize
+                            );
+
+                            if (encodedLen < 0) {
+                                throw new Error(`Falló la codificación Opus: ${encodedLen}`);
+                            }
+
+                            const opusData = new Uint8Array(encodedLen);
+                            for (let i = 0; i < encodedLen; i++) {
+                                opusData[i] = mod.HEAPU8[outPtr + i];
+                            }
+
+                            mod._free(pcmPtr);
+                            mod._free(outPtr);
+
+                            return opusData;
+                        } catch (error) {
+                            log(`Error de codificación Opus: ${error.message}`, 'error');
+                            return null;
+                        }
+                    },
+
+                    destroy: function () {
+                        if (this.encoderPtr) {
+                            this.module._free(this.encoderPtr);
+                            this.encoderPtr = null;
+                        }
+                    }
+                };
+
+                const result = opusEncoder.init();
+                return result;
+            } catch (error) {
+                log(`Falló la creación del codificador Opus: ${error.message}`, 'error');
+                return false;
+            }
+        }
+
+        function initApp() {
+            initVisualizer();
+            initEventListeners();
+
+            checkOpusLoaded();
+
+            initOpusEncoder();
+
+            log('Precargando decodificador Opus...', 'info');
+            initOpusDecoder().then(() => {
+                log('Decodificador Opus precargado correctamente', 'success');
+            }).catch(error => {
+                log(`Falló la precarga del decodificador Opus: ${error.message}. Se reintentará cuando haga falta`, 'warning');
+            });
+        }
+
+        const audioProcessorCode = `
+            class AudioRecorderProcessor extends AudioWorkletProcessor {
+                constructor() {
+                    super();
+                    this.buffers = [];
+                    this.frameSize = 960; // 60ms @ 16kHz = 960 samples
+                    this.buffer = new Int16Array(this.frameSize);
+                    this.bufferIndex = 0;
+                    this.isRecording = false;
+                    
+                    this.port.onmessage = (event) => {
+                        if (event.data.command === 'start') {
+                            this.isRecording = true;
+                            this.port.postMessage({ type: 'status', status: 'started' });
+                        } else if (event.data.command === 'stop') {
+                            this.isRecording = false;
+                            
+                            if (this.bufferIndex > 0) {
+                                const finalBuffer = this.buffer.slice(0, this.bufferIndex);
+                                this.port.postMessage({
+                                    type: 'buffer',
+                                    buffer: finalBuffer
+                                });
+                                this.bufferIndex = 0;
+                            }
+                            
+                            this.port.postMessage({ type: 'status', status: 'stopped' });
+                        }
+                    };
+                }
+                
+                process(inputs, outputs, parameters) {
+                    if (!this.isRecording) return true;
+                    
+                    const input = inputs[0][0];
+                    if (!input) return true;
+                    
+                    for (let i = 0; i < input.length; i++) {
+                        if (this.bufferIndex >= this.frameSize) {
+                            this.port.postMessage({
+                                type: 'buffer',
+                                buffer: this.buffer.slice(0)
+                            });
+                            this.bufferIndex = 0;
+                        }
+                        
+                        this.buffer[this.bufferIndex++] = Math.max(-32768, Math.min(32767, Math.floor(input[i] * 32767)));
+                    }
+                    
+                    return true;
+                }
+            }
+            
+            registerProcessor('audio-recorder-processor', AudioRecorderProcessor);
+        `;
+
+        async function createAudioProcessor() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)({
+                    sampleRate: 16000,
+                    latencyHint: 'interactive'
+                });
+            }
+
+            try {
+                if (audioContext.audioWorklet) {
+                    const blob = new Blob([audioProcessorCode], { type: 'application/javascript' });
+                    const url = URL.createObjectURL(blob);
+                    await audioContext.audioWorklet.addModule(url);
+                    URL.revokeObjectURL(url);
+
+                    const audioProcessor = new AudioWorkletNode(audioContext, 'audio-recorder-processor');
+
+                    audioProcessor.port.onmessage = (event) => {
+                        if (event.data.type === 'buffer') {
+                            processPCMBuffer(event.data.buffer);
+                        }
+                    };
+
+                    log('Procesando audio con AudioWorklet', 'success');
+                    return { node: audioProcessor, type: 'worklet' };
+                } else {
+                    log('AudioWorklet no está disponible; usando ScriptProcessorNode como alternativa', 'warning');
+
+                    const frameSize = 4096;
+                    const scriptProcessor = audioContext.createScriptProcessor(frameSize, 1, 1);
+
+                    scriptProcessor.onaudioprocess = (event) => {
+                        if (!isRecording) return;
+
+                        const input = event.inputBuffer.getChannelData(0);
+                        const buffer = new Int16Array(input.length);
+
+                        for (let i = 0; i < input.length; i++) {
+                            buffer[i] = Math.max(-32768, Math.min(32767, Math.floor(input[i] * 32767)));
+                        }
+
+                        processPCMBuffer(buffer);
+                    };
+
+                    const silent = audioContext.createGain();
+                    silent.gain.value = 0;
+                    scriptProcessor.connect(silent);
+                    silent.connect(audioContext.destination);
+
+                    return { node: scriptProcessor, type: 'processor' };
+                }
+            } catch (error) {
+                log(`Falló la creación del procesador de audio: ${error.message}. Intentando alternativa`, 'error');
+
+                try {
+                    const frameSize = 4096;
+                    const scriptProcessor = audioContext.createScriptProcessor(frameSize, 1, 1);
+
+                    scriptProcessor.onaudioprocess = (event) => {
+                        if (!isRecording) return;
+
+                        const input = event.inputBuffer.getChannelData(0);
+                        const buffer = new Int16Array(input.length);
+
+                        for (let i = 0; i < input.length; i++) {
+                            buffer[i] = Math.max(-32768, Math.min(32767, Math.floor(input[i] * 32767)));
+                        }
+
+                        processPCMBuffer(buffer);
+                    };
+
+                    const silent = audioContext.createGain();
+                    silent.gain.value = 0;
+                    scriptProcessor.connect(silent);
+                    silent.connect(audioContext.destination);
+
+                    log('ScriptProcessorNode usado correctamente como alternativa', 'warning');
+                    return { node: scriptProcessor, type: 'processor' };
+                } catch (fallbackError) {
+                    log(`La alternativa también falló: ${fallbackError.message}`, 'error');
+                    return null;
+                }
+            }
+        }
+
+        let audioProcessor = null;
+        let audioProcessorType = null;
+        let audioSource = null;
+
+        let pcmDataBuffer = new Int16Array();
+        function processPCMBuffer(buffer) {
+            if (!isRecording) return;
+
+            const newBuffer = new Int16Array(pcmDataBuffer.length + buffer.length);
+            newBuffer.set(pcmDataBuffer);
+            newBuffer.set(buffer, pcmDataBuffer.length);
+            pcmDataBuffer = newBuffer;
+
+            const samplesPerFrame = 960; // 60ms @ 16kHz
+
+            while (pcmDataBuffer.length >= samplesPerFrame) {
+                const frameData = pcmDataBuffer.slice(0, samplesPerFrame);
+                pcmDataBuffer = pcmDataBuffer.slice(samplesPerFrame);
+
+                encodeAndSendOpus(frameData);
+            }
+        }
+
+        function encodeAndSendOpus(pcmData = null) {
+            if (!opusEncoder) {
+                log('El codificador Opus no está inicializado', 'error');
+                return;
+            }
+
+            try {
+                if (pcmData) {
+                    const opusData = opusEncoder.encode(pcmData);
+
+                    if (opusData && opusData.length > 0) {
+                        audioBuffers.push(opusData.buffer);
+                        totalAudioSize += opusData.length;
+
+                        if (websocket && websocket.readyState === WebSocket.OPEN) {
+                            try {
+                                websocket.send(opusData.buffer);
+                                log(`Trama Opus enviada, tamaño: ${opusData.length} bytes`, 'debug');
+                            } catch (error) {
+                                log(`Error al enviar por WebSocket: ${error.message}`, 'error');
+                            }
+                        }
+                    } else {
+                        log('Falló la codificación Opus; no se devolvieron datos válidos', 'error');
+                    }
+                } else {
+                    if (pcmDataBuffer.length > 0) {
+                        const samplesPerFrame = 960;
+                        if (pcmDataBuffer.length < samplesPerFrame) {
+                            const paddedBuffer = new Int16Array(samplesPerFrame);
+                            paddedBuffer.set(pcmDataBuffer);
+                            encodeAndSendOpus(paddedBuffer);
+                        } else {
+                            encodeAndSendOpus(pcmDataBuffer.slice(0, samplesPerFrame));
+                        }
+                        pcmDataBuffer = new Int16Array(0);
+                    }
+                }
+            } catch (error) {
+                log(`Error de codificación Opus: ${error.message}`, 'error');
+            }
+        }
+
+        async function startDirectRecording() {
+            if (isRecording) return;
+
+            try {
+                if (!initOpusEncoder()) {
+                    log('No se puede iniciar la grabación: falló la inicialización del codificador Opus', 'error');
+                    return;
+                }
+
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    audio: {
+                        echoCancellation: true,
+                        noiseSuppression: true,
+                        sampleRate: 16000,
+                        channelCount: 1
+                    }
+                });
+
+                if (!audioContext) {
+                    audioContext = new (window.AudioContext || window.webkitAudioContext)({
+                        sampleRate: 16000,
+                        latencyHint: 'interactive'
+                    });
+                }
+
+                const processorResult = await createAudioProcessor();
+                if (!processorResult) {
+                    log('No se pudo crear el procesador de audio', 'error');
+                    return;
+                }
+
+                audioProcessor = processorResult.node;
+                audioProcessorType = processorResult.type;
+
+                audioSource = audioContext.createMediaStreamSource(stream);
+                analyser = audioContext.createAnalyser();
+                analyser.fftSize = 2048;
+
+                audioSource.connect(analyser);
+                audioSource.connect(audioProcessor);
+
+                pcmDataBuffer = new Int16Array();
+                audioBuffers = [];
+                totalAudioSize = 0;
+                isRecording = true;
+
+                if (audioProcessorType === 'worklet' && audioProcessor.port) {
+                    audioProcessor.port.postMessage({ command: 'start' });
+                }
+
+                if (websocket && websocket.readyState === WebSocket.OPEN) {
+                    const listenMessage = {
+                        type: 'listen',
+                        mode: 'manual',
+                        state: 'start'
+                    };
+
+                    log(`Mensaje de inicio de grabación enviado: ${JSON.stringify(listenMessage)}`, 'info');
+                    websocket.send(JSON.stringify(listenMessage));
+                } else {
+                    log('WebSocket no conectado; no se puede enviar el mensaje de inicio', 'error');
+                    return false;
+                }
+
+                const dataArray = new Uint8Array(analyser.frequencyBinCount);
+                drawVisualizer(dataArray);
+
+                let recordingSeconds = 0;
+                const recordingTimer = setInterval(() => {
+                    recordingSeconds += 0.1;
+                    recordButton.textContent = `Detener grabación ${recordingSeconds.toFixed(1)} s`;
+                }, 100);
+
+                window.recordingTimer = recordingTimer;
+
+                recordButton.classList.add('recording');
+                recordButton.disabled = false;
+
+                log('Grabación PCM directa iniciada', 'success');
+                return true;
+            } catch (error) {
+                log(`Error al iniciar grabación directa: ${error.message}`, 'error');
+                isRecording = false;
+                return false;
+            }
+        }
+
+        function stopDirectRecording() {
+            if (!isRecording) return;
+
+            try {
+                isRecording = false;
+
+                if (audioProcessor) {
+                    if (audioProcessorType === 'worklet' && audioProcessor.port) {
+                        audioProcessor.port.postMessage({ command: 'stop' });
+                    }
+
+                    audioProcessor.disconnect();
+                    audioProcessor = null;
+                }
+
+                if (audioSource) {
+                    audioSource.disconnect();
+                    audioSource = null;
+                }
+
+                if (visualizationRequest) {
+                    cancelAnimationFrame(visualizationRequest);
+                    visualizationRequest = null;
+                }
+
+                if (window.recordingTimer) {
+                    clearInterval(window.recordingTimer);
+                    window.recordingTimer = null;
+                }
+
+                encodeAndSendOpus();
+
+                if (websocket && websocket.readyState === WebSocket.OPEN) {
+                    const emptyOpusFrame = new Uint8Array(0);
+                    websocket.send(emptyOpusFrame);
+
+                    const stopMessage = {
+                        type: 'listen',
+                        mode: 'manual',
+                        state: 'stop'
+                    };
+
+                    websocket.send(JSON.stringify(stopMessage));
+                    log('Señal de detención de grabación enviada', 'info');
+                }
+
+                recordButton.textContent = 'Iniciar grabación';
+                recordButton.classList.remove('recording');
+                recordButton.disabled = false;
+
+                log('Grabación PCM directa detenida', 'success');
+                return true;
+            } catch (error) {
+                log(`Error al detener grabación directa: ${error.message}`, 'error');
+                return false;
+            }
+        }
+
+        async function handleBinaryMessage(data) {
+            try {
+                let arrayBuffer;
+
+                if (data instanceof ArrayBuffer) {
+                    arrayBuffer = data;
+                    log(`Datos de audio ArrayBuffer recibidos, tamaño: ${data.byteLength} bytes`, 'debug');
+                } else if (data instanceof Blob) {
+                    arrayBuffer = await data.arrayBuffer();
+                    log(`Datos de audio Blob recibidos, tamaño: ${arrayBuffer.byteLength} bytes`, 'debug');
+                } else {
+                    log(`Datos binarios de tipo desconocido recibidos: ${typeof data}`, 'warning');
+                    return;
+                }
+
+                const opusData = new Uint8Array(arrayBuffer);
+
+                if (opusData.length > 0) {
+                    audioBufferQueue.push(opusData);
+                    
+                    if (audioBufferQueue.length === 1 && !isAudioBuffering && !isAudioPlaying) {
+                        startAudioBuffering();
+                    }
+                } else {
+                    log('Trama de audio vacía recibida; puede ser una marca de fin', 'warning');
+                    
+                    if (audioBufferQueue.length > 0 && !isAudioPlaying) {
+                        playBufferedAudio();
+                    }
+                    
+                    if (isAudioPlaying && streamingContext) {
+                        streamingContext.endOfStream = true;
+                    }
+                }
+            } catch (error) {
+                log(`Error al procesar mensaje binario: ${error.message}`, 'error');
+            }
+        }
+
+        initApp();
+    </script>
+</body>
+
+</html>

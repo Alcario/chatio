@@ -1,0 +1,80 @@
+server:
+  ip: 0.0.0.0
+  port: 8000
+  auth:
+    enabled: false
+    tokens: []
+
+log:
+  log_format: "<green>{time:YYMMDD HH:mm:ss}</green>[{version}_{selected_module}][<light-blue>{extra[tag]}</light-blue>]-<level>{level}</level>-<light-green>{message}</light-green>"
+  log_format_file: "{time:YYYY-MM-DD HH:mm:ss} - {version}_{selected_module} - {name} - {level} - {extra[tag]} - {message}"
+  log_level: INFO
+  log_dir: tmp
+  log_file: "server.log"
+  data_dir: data
+
+delete_audio: false
+close_connection_no_voice_time: 120
+tts_timeout: 10
+enable_wakeup_words_response_cache: false
+enable_greeting: false
+enable_stop_tts_notify: false
+stop_tts_notify_voice: "config/assets/tts_notify.mp3"
+
+CMD_exit:
+  - "salir"
+  - "cancelar"
+
+xiaozhi:
+  type: hello
+  version: 1
+  transport: websocket
+  audio_params:
+    format: opus
+    sample_rate: 16000
+    channels: 1
+    frame_duration: 60
+
+module_test:
+  test_sentences:
+    - "me cai"
+    - "ayuda"
+    - "que hora es"
+
+wakeup_words:
+  - "hola xiaozhi"
+
+prompt: |
+  Sos un asistente simple para pruebas de texto.
+  Responde en espanol con frases breves.
+
+selected_module:
+  VAD: NullVAD
+  ASR: NoASR
+  LLM: NoopLLM
+  TTS: NullTTS
+  Memory: nomem
+  Intent: nointent
+
+Intent:
+  nointent:
+    type: nointent
+
+Memory:
+  nomem:
+    type: nomem
+
+VAD:
+  NullVAD: {}
+
+ASR:
+  NoASR:
+    type: no_asr
+
+LLM:
+  NoopLLM:
+    type: noop
+
+TTS:
+  NullTTS:
+    type: null_tts
